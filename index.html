@@ -734,20 +734,51 @@ GameModules.monty = (() => {
 })();
 
 /* ────────────────────────────────────────
-   GAME 2 — GAMBLER'S FALLACY
+   GAME 2 — GAMBLER'S FALLACY  (animated wheel)
    ──────────────────────────────────────── */
 GameModules.gambler = (() => {
-  let history = [], bet = null;
-  let stats = { total:0, correct:0 };
-  // 18 red, 18 black, 2 green on European wheel
-  const SLOTS = [...Array(18).fill('red'), ...Array(18).fill('black'), 'green', 'green'];
 
-  function spin() { return SLOTS[Math.floor(Math.random() * SLOTS.length)]; }
+  // European roulette pocket order (real sequence)
+  const POCKET_ORDER = [
+    0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,
+    5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26
+  ];
+  const POCKET_COLOR = {
+    0:'green',32:'red',15:'black',19:'red',4:'black',21:'red',2:'black',
+    25:'red',17:'black',34:'red',6:'black',27:'red',13:'black',36:'red',
+    11:'black',30:'red',8:'black',23:'red',10:'black',5:'red',24:'black',
+    16:'red',33:'black',1:'red',20:'black',14:'red',31:'black',9:'red',
+    22:'black',18:'red',29:'black',7:'red',28:'black',12:'red',35:'black',
+    3:'red',26:'black'
+  };
+  const N = POCKET_ORDER.length; // 37 pockets
+
+  let history = [], bet = null, spinning = false;
+  let stats = { total:0, correct:0 };
+
+  // Canvas / animation state
+  let canvas, ctx;
+  let wheelAngle = 0;       // current wheel rotation (rad)
+  let ballAngle  = 0;       // ball angle on track (rad)
+  let wheelSpeed = 0;       // rad/frame
+  let ballSpeed  = 0;       // rad/frame (opposite direction)
+  let ballRadius = 0;       // distance from center (shrinks as it drops)
+  let animId     = null;
+  let targetPocket = 0;     // index into POCKET_ORDER
+  let phase      = 'idle';  // idle | spinning | settling | done
+
+  const TWO_PI = Math.PI * 2;
+  const WHEEL_R  = 0.42;  // fraction of canvas size
+  const TRACK_R  = 0.46;  // ball outer track
+  const INNER_R  = 0.28;  // pocket inner radius
+  const CENTER_R = 0.10;  // hub
+
+  function colorOf(num) { return POCKET_COLOR[num] || 'green'; }
 
   function render(container) {
     container.innerHTML = `
       <div class="game-header">
-        <div class="phase-label" id="gPhase">Gambler's Fallacy</div>
+        <div class="phase-label">Gambler's Fallacy</div>
         <div class="instruction" id="gInstruct">Das Roulette hat kein Gedächtnis — trotzdem fühlt es sich so an.</div>
       </div>
       <div class="stats-bar">
@@ -755,37 +786,53 @@ GameModules.gambler = (() => {
         <div class="stat-pill"><span class="lbl">Richtig getippt</span><span class="val green" id="gCorrect">0</span></div>
         <div class="stat-pill"><span class="lbl">Quote</span><span class="val gold" id="gRate">—</span></div>
       </div>
-      <div style="text-align:center">
-        <div class="streak-counter" id="gStreakNum">—</div>
-        <div class="streak-label" id="gStreakLabel">Drehe, um eine Serie zu starten</div>
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0.5rem;width:100%;max-width:420px">
+        <canvas id="rouletteCanvas" width="420" height="420" style="width:min(420px,90vw);height:min(420px,90vw);border-radius:50%;display:block"></canvas>
+        <div style="text-align:center">
+          <div class="streak-counter" id="gStreakNum" style="font-size:1.6rem">—</div>
+          <div class="streak-label" id="gStreakLabel">Wähle eine Farbe und drehe</div>
+        </div>
       </div>
+
       <div class="roulette-history" id="gHistory"></div>
-      <div class="bet-area" id="gBetArea">
-        <div style="font-size:.8rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase">Dein Tipp für die nächste Runde:</div>
+
+      <div class="bet-area">
+        <div style="font-size:.75rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase">Dein Tipp:</div>
         <div class="bet-row">
-          <button class="bet-btn red-btn" id="betRed" onclick="GameModules.gambler.placeBet('red')">🔴 Rot</button>
+          <button class="bet-btn red-btn"   id="betRed"   onclick="GameModules.gambler.placeBet('red')">🔴 Rot</button>
           <button class="bet-btn black-btn" id="betBlack" onclick="GameModules.gambler.placeBet('black')">⚫ Schwarz</button>
         </div>
-        <button class="btn btn-primary" id="gSpinBtn" onclick="GameModules.gambler.doSpin()" disabled>Drehen</button>
+        <button class="btn btn-primary" id="gSpinBtn" onclick="GameModules.gambler.doSpin()" disabled>🎡 Drehen</button>
       </div>
+
       <div class="action-area hidden" id="gResult"></div>
+
       <div class="prob-section">
         <div class="prob-title">Echte Wahrscheinlichkeiten — immer gleich</div>
-        ${UI.probRow('Rot (18/38)', 'fill-danger', 'gRed', 47)}
-        ${UI.probRow('Schwarz (18/38)', 'fill-mint', 'gBlack', 47)}
-        ${UI.probRow('Grün (2/38)', 'fill-violet', 'gGreen', 5)}
+        ${UI.probRow('Rot (18/37)', 'fill-danger', 'gRed', 49)}
+        ${UI.probRow('Schwarz (18/37)', 'fill-mint', 'gBlack', 49)}
+        ${UI.probRow('Grün — 0 (1/37)', 'fill-violet', 'gGreen', 3)}
       </div>
+
       <div class="theory-box">
         <h3>Der Spielerfehlschluss</h3>
-        <p>Jede Runde ist unabhängig. Das Rad hat kein Gedächtnis. Zehn Mal Rot ändert die Wahrscheinlichkeit für Schwarz nicht — sie bleibt bei 47,4%. Trotzdem schreit unser Gehirn "Ausgleich!". Das nennt man Gambler's Fallacy.</p>
+        <p>Jede Runde ist komplett unabhängig. Das Rad hat kein Gedächtnis. Zehn Mal Rot ändert die Chance für Schwarz nicht — sie bleibt bei 48,6%. Trotzdem schreit unser Gehirn "Ausgleich!". Das nennt man Gambler's Fallacy.</p>
       </div>`;
+
+    canvas = document.getElementById('rouletteCanvas');
+    ctx = canvas.getContext('2d');
+    wheelAngle = 0; ballAngle = 0; ballRadius = 0; phase = 'idle';
+    drawWheel();
     reset();
   }
 
   function reset() {
-    history = []; bet = null;
+    history = []; bet = null; spinning = false;
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+    phase = 'idle'; wheelAngle = 0; ballRadius = 0;
     UI.setText('gTotal',0); UI.setText('gCorrect',0); UI.setText('gRate','—');
-    UI.setText('gStreakNum','—'); UI.setText('gStreakLabel','Drehe, um eine Serie zu starten');
+    UI.setText('gStreakNum','—'); UI.setText('gStreakLabel','Wähle eine Farbe und drehe');
     UI.setHTML('gHistory','');
     document.getElementById('betRed')?.classList.remove('selected');
     document.getElementById('betBlack')?.classList.remove('selected');
@@ -793,72 +840,243 @@ GameModules.gambler = (() => {
     if (sb) sb.disabled = true;
     const res = document.getElementById('gResult');
     if (res) res.classList.add('hidden');
+    drawWheel();
   }
 
   function placeBet(color) {
+    if (spinning) return;
     bet = color;
     document.getElementById('betRed')?.classList.toggle('selected', color==='red');
     document.getElementById('betBlack')?.classList.toggle('selected', color==='black');
-    const sb = document.getElementById('gSpinBtn');
-    if (sb) sb.disabled = false;
+    document.getElementById('gSpinBtn').disabled = false;
   }
 
   function doSpin() {
-    if (!bet) return;
-    const result = spin();
+    if (!bet || spinning) return;
+    spinning = true;
+    document.getElementById('gSpinBtn').disabled = true;
+    document.getElementById('betRed').disabled = true;
+    document.getElementById('betBlack').disabled = true;
+    const res = document.getElementById('gResult');
+    if (res) res.classList.add('hidden');
+    UI.setText('gInstruct','Das Rad dreht sich...');
+
+    // Pick random pocket
+    targetPocket = Math.floor(Math.random() * N);
+
+    // Spin params — wheel goes clockwise, ball counter-clockwise
+    wheelSpeed = 0.04 + Math.random() * 0.02;
+    ballSpeed  = -(0.09 + Math.random() * 0.03);
+    ballRadius = canvas.width * TRACK_R;
+    phase = 'spinning';
+
+    // Total spin frames: ~4s at 60fps = 240 frames
+    let spinFrames = 220 + Math.floor(Math.random() * 60);
+    let frame = 0;
+
+    function animate() {
+      frame++;
+      const progress = frame / spinFrames;
+
+      if (phase === 'spinning') {
+        // Ease-out on both wheel and ball
+        const ease = Math.max(0, 1 - progress * progress);
+        wheelAngle = (wheelAngle + wheelSpeed * (0.3 + 0.7 * ease)) % TWO_PI;
+        ballAngle  = (ballAngle  + ballSpeed  * (0.3 + 0.7 * ease) + TWO_PI) % TWO_PI;
+
+        // Ball slowly drops inward in last 30% of spin
+        if (progress > 0.7) {
+          const drop = (progress - 0.7) / 0.3;
+          const outerR = canvas.width * TRACK_R;
+          const pocketR = canvas.width * ((WHEEL_R + INNER_R) / 2);
+          ballRadius = outerR - (outerR - pocketR) * drop;
+        }
+
+        if (frame >= spinFrames) {
+          phase = 'settling';
+          // Snap ball angle to target pocket
+          const pocketAngle = (TWO_PI / N) * targetPocket - wheelAngle;
+          ballAngle = (pocketAngle + TWO_PI) % TWO_PI;
+          ballRadius = canvas.width * ((WHEEL_R + INNER_R) / 2 + 0.02);
+        }
+      } else if (phase === 'settling') {
+        // Tiny wobble then stop
+        const wobble = Math.sin(frame * 0.8) * 0.003 * Math.exp(-(frame - spinFrames) * 0.1);
+        wheelAngle += wobble;
+        if (frame > spinFrames + 20) {
+          phase = 'done';
+          cancelAnimationFrame(animId);
+          animId = null;
+          drawWheel();
+          onSpinComplete();
+          return;
+        }
+      }
+
+      drawWheel();
+      animId = requestAnimationFrame(animate);
+    }
+
+    animId = requestAnimationFrame(animate);
+  }
+
+  function onSpinComplete() {
+    spinning = false;
+    const num    = POCKET_ORDER[targetPocket];
+    const result = colorOf(num);
+    const won    = result === bet;
     history.push(result);
-    const won = result === bet;
     stats.total++; if (won) stats.correct++;
 
-    // Update history bubbles
+    document.getElementById('betRed').disabled  = false;
+    document.getElementById('betBlack').disabled = false;
+
+    // History bubbles
     const hEl = document.getElementById('gHistory');
     if (hEl) {
       const ball = document.createElement('div');
-      ball.className = `rh-ball ${result}`;
-      ball.textContent = result === 'red' ? 'R' : result === 'black' ? 'S' : 'G';
+      ball.className = 'rh-ball ' + result;
+      ball.textContent = num;
       hEl.appendChild(ball);
-      if (hEl.children.length > 30) hEl.removeChild(hEl.firstChild);
+      if (hEl.children.length > 28) hEl.removeChild(hEl.firstChild);
     }
 
-    // Streak detection
-    if (history.length >= 1) {
-      const last = history[history.length-1];
-      let streak = 1;
-      for (let i = history.length-2; i >= 0 && history[i]===last; i--) streak++;
-      const colorEmoji = last==='red' ? '🔴' : last==='black' ? '⚫' : '🟢';
-      const colorName  = last==='red' ? 'Rot' : last==='black' ? 'Schwarz' : 'Grün';
-      UI.setText('gStreakNum', streak > 1 ? streak + '× ' + colorEmoji : '1×');
-      UI.setText('gStreakLabel', streak >= 3 ? streak + '× ' + colorName + ' in Folge — fühlt sich "überfällig" an?' : colorName);
-    }
+    // Streak
+    const last = history[history.length-1];
+    let streak = 1;
+    for (let i = history.length-2; i >= 0 && history[i]===last; i--) streak++;
+    const cEmoji = last==='red' ? '🔴' : last==='black' ? '⚫' : '🟢';
+    const cName  = last==='red' ? 'Rot' : last==='black' ? 'Schwarz' : 'Grün';
+    UI.setText('gStreakNum', streak + '× ' + cEmoji);
+    UI.setText('gStreakLabel', streak >= 3
+      ? streak + '× ' + cName + ' in Folge — fühlt sich "überfällig" an?'
+      : 'Nächste Runde — gleiche Chancen wie immer');
 
-    // Result flash
+    // Result
     const res = document.getElementById('gResult');
     if (res) {
       res.classList.remove('hidden');
-      res.innerHTML = `<div class="result-panel" style="min-width:260px">
-        <div class="result-emoji">${won ? '✅' : '❌'}</div>
-        <div class="result-title ${won?'win':'lose'}">${won?'Richtig!':'Falsch.'}</div>
-        <div class="result-desc">Ergebnis: <strong>${result==='red' ? 'Rot' : result==='black' ? 'Schwarz' : 'Grün'}</strong>. Du hast auf ${bet==='red' ? 'Rot' : 'Schwarz'} gesetzt.<br>Die Wahrscheinlichkeit war die gleiche wie immer.</div>
-      </div>`;
+      const betName = bet === 'red' ? 'Rot' : 'Schwarz';
+      const resName = result === 'red' ? 'Rot' : result === 'black' ? 'Schwarz' : 'Grün';
+      res.innerHTML = '<div class="result-panel" style="max-width:320px">'
+        + '<div class="result-emoji">' + (won ? '✅' : '❌') + '</div>'
+        + '<div class="result-title ' + (won ? 'win' : 'lose') + '">' + (won ? 'Richtig!' : 'Falsch.') + '</div>'
+        + '<div class="result-desc">Kugel auf <strong>' + num + ' ' + resName + '</strong>. Du hast auf ' + betName + ' gesetzt.</div>'
+        + '</div>';
     }
 
-    // Stats
-    UI.setText('gTotal', stats.total);
+    UI.setText('gInstruct', won ? 'Getippt — und richtig! Aber das war Zufall.' : 'Daneben — das Rad entscheidet jedes Mal neu.');
+    UI.setText('gTotal',   stats.total);
     UI.setText('gCorrect', stats.correct);
-    UI.setText('gRate', stats.total > 0 ? Math.round(stats.correct/stats.total*100)+'%' : '—');
+    UI.setText('gRate',    Math.round(stats.correct / stats.total * 100) + '%');
 
-    // Reset bet
     bet = null;
     document.getElementById('betRed')?.classList.remove('selected');
     document.getElementById('betBlack')?.classList.remove('selected');
-    const sb = document.getElementById('gSpinBtn');
-    if (sb) sb.disabled = true;
+    document.getElementById('gSpinBtn').disabled = true;
+  }
+
+  /* ── Canvas drawing ── */
+  function drawWheel() {
+    if (!canvas || !ctx) return;
+    const W = canvas.width, CX = W/2, CY = W/2;
+    ctx.clearRect(0, 0, W, W);
+
+    // Outer rim
+    const rimGrad = ctx.createRadialGradient(CX, CY, W*0.44, CX, CY, W*0.5);
+    rimGrad.addColorStop(0, '#2a2010');
+    rimGrad.addColorStop(0.5, '#c9a84c');
+    rimGrad.addColorStop(1, '#7a6020');
+    ctx.beginPath(); ctx.arc(CX, CY, W*0.495, 0, TWO_PI);
+    ctx.fillStyle = rimGrad; ctx.fill();
+
+    // Track groove
+    ctx.beginPath(); ctx.arc(CX, CY, W*TRACK_R, 0, TWO_PI);
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = W*0.025; ctx.stroke();
+
+    // Pockets
+    const sliceAngle = TWO_PI / N;
+    for (let i = 0; i < N; i++) {
+      const startA = wheelAngle + i * sliceAngle - sliceAngle/2;
+      const endA   = startA + sliceAngle;
+      const num    = POCKET_ORDER[i];
+      const col    = colorOf(num);
+
+      // Pocket fill
+      ctx.beginPath();
+      ctx.moveTo(CX, CY);
+      ctx.arc(CX, CY, W*WHEEL_R, startA, endA);
+      ctx.closePath();
+      ctx.fillStyle = col==='red' ? '#c0392b' : col==='black' ? '#111122' : '#1a7a3a';
+      ctx.fill();
+
+      // Pocket border
+      ctx.strokeStyle = 'rgba(201,168,76,0.35)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Number label
+      const midA = wheelAngle + i * sliceAngle;
+      const labelR = W * (WHEEL_R + INNER_R) / 2;
+      const lx = CX + Math.cos(midA) * labelR;
+      const ly = CY + Math.sin(midA) * labelR;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(midA + Math.PI/2);
+      ctx.fillStyle = '#fff';
+      ctx.font = `bold ${W*0.028}px Space Grotesk, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(num, 0, 0);
+      ctx.restore();
+    }
+
+    // Inner hub
+    const hubGrad = ctx.createRadialGradient(CX, CY, 0, CX, CY, W*CENTER_R);
+    hubGrad.addColorStop(0, '#2a2040');
+    hubGrad.addColorStop(1, '#1a1530');
+    ctx.beginPath(); ctx.arc(CX, CY, W*CENTER_R, 0, TWO_PI);
+    ctx.fillStyle = hubGrad; ctx.fill();
+    ctx.strokeStyle = 'rgba(201,168,76,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+
+    // Hub cross spokes
+    for (let s = 0; s < 8; s++) {
+      const a = wheelAngle + s * TWO_PI/8;
+      ctx.beginPath();
+      ctx.moveTo(CX + Math.cos(a)*W*CENTER_R, CY + Math.sin(a)*W*CENTER_R);
+      ctx.lineTo(CX + Math.cos(a)*W*INNER_R,  CY + Math.sin(a)*W*INNER_R);
+      ctx.strokeStyle = 'rgba(201,168,76,0.2)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+
+    // Ball
+    if (phase !== 'idle') {
+      const bx = CX + Math.cos(ballAngle) * ballRadius;
+      const by = CY + Math.sin(ballAngle) * ballRadius;
+      const ballGrad = ctx.createRadialGradient(bx-2, by-2, 1, bx, by, W*0.022);
+      ballGrad.addColorStop(0, '#fff');
+      ballGrad.addColorStop(0.4, '#ddd');
+      ballGrad.addColorStop(1, '#999');
+      ctx.beginPath(); ctx.arc(bx, by, W*0.022, 0, TWO_PI);
+      ctx.fillStyle = ballGrad; ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+
+    // Top marker triangle
+    ctx.beginPath();
+    ctx.moveTo(CX, CY - W*0.46);
+    ctx.lineTo(CX - W*0.018, CY - W*0.37);
+    ctx.lineTo(CX + W*0.018, CY - W*0.37);
+    ctx.closePath();
+    ctx.fillStyle = '#C9A84C'; ctx.fill();
   }
 
   return {
     init(container) { render(container); },
     reset, placeBet, doSpin,
-    destroy() { stats = { total:0, correct:0 }; }
+    destroy() {
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
+      stats = { total:0, correct:0 };
+    }
   };
 })();
 
