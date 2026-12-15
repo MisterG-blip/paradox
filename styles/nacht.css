@@ -1,0 +1,41 @@
+/* ════════════════════════════════════════
+   NACHTSCHICHT: gleiche Optik wie der Skillbaum
+   Dünne dunkle Rahmen, Phosphor-Teal, eckig, Magenta nur als Akzent.
+   Wird zuletzt geladen und überschreibt Form und Hintergrund.
+   ════════════════════════════════════════ */
+#stars{display:none}
+body{font-family:var(--font);font-size:15px}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(90% 70% at 30% 10%,rgba(50,110,115,.12),transparent 65%),radial-gradient(85% 75% at 50% 40%,transparent 50%,#020405 100%),linear-gradient(rgba(120,190,185,.045) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(120,190,185,.045) 1px,transparent 1px) 0 0/40px 40px}
+#portal,.game-page{background:none}
+.portal-nav,.game-nav{border-bottom:1px solid var(--frame)}
+.logo{color:var(--text);text-shadow:0 0 14px rgba(79,184,184,.35)}.logo span{color:var(--gold)}
+.nav-hint,.portal-eyebrow,.phase-label{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--gold)}
+.portal-title{background:none;-webkit-text-fill-color:var(--text);color:var(--text);text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 18px rgba(79,184,184,.3)}
+.instruction,.card-title,.result-title,.scenario-title,.game-nav-title{letter-spacing:.03em}
+/* einheitliche eckige Rahmen */
+.game-card,.result-panel,.prob-section,.theory-box,.stat-pill,.card-tag,.btn,.back-btn,.game-card::before{border-radius:2px}
+.game-card,.result-panel,.prob-section,.stat-pill{background:rgba(9,15,17,.82);border:1px solid var(--frame)}
+.game-card.featured{border-color:var(--frame)}
+.game-card.featured:hover,.game-card.playable:not(.featured):hover{border-color:var(--gold);box-shadow:0 0 18px rgba(79,184,184,.18);transform:none}
+.theory-box{background:rgba(143,127,208,.05);border:1px solid var(--frame)}
+.theory-box h3{color:var(--violet)}
+.tag-new{background:rgba(194,72,127,.14);color:#e58db3}
+/* Buttons wie im Skillbaum: Umriss, Großbuchstaben, aktiv = getönt */
+.btn,.back-btn{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;box-shadow:none}
+.btn-primary,.btn-secondary,.btn-ghost,.back-btn{background:rgba(120,190,185,.04);color:var(--text);border:1px solid var(--frame)}
+.btn-primary{border-color:var(--gold);background:rgba(79,184,184,.16);color:#e6f5f2;box-shadow:inset 0 0 12px rgba(79,184,184,.2)}
+.btn-primary:hover{background:rgba(79,184,184,.26);transform:none;box-shadow:inset 0 0 12px rgba(79,184,184,.25),0 0 10px rgba(79,184,184,.2)}
+.btn-secondary:hover,.btn-ghost:hover,.back-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(79,184,184,.08);transform:none}
+.btn-danger{background:rgba(217,96,59,.18);color:#ffd9cc;border:1px solid var(--danger)}.btn-danger:hover{background:rgba(217,96,59,.3);transform:none}
+.prob-bar-track,.prob-bar-fill{border-radius:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Footer: gleiche Systemzeile wie im Skillbaum */
+.footer-nav{position:relative;z-index:1;padding:20px 18px 24px;text-align:center;color:var(--muted);font:12px ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.06em;border-top:1px solid var(--frame);background:rgba(4,10,12,.6)}
+.fox{display:inline-block;margin-bottom:10px;opacity:.85;transition:opacity .15s,filter .15s}
+.fox:hover,.fox:focus-visible{opacity:1;filter:drop-shadow(0 0 10px rgba(79,184,184,.45))}
+.fox img{display:block;height:49px;width:auto}
+.nav-links{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;margin-bottom:8px}
+.nav-link{color:var(--muted);text-decoration:none}
+.nav-link:hover,.nav-link:focus-visible{color:var(--gold);text-decoration:underline}
+.footer-nav a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}

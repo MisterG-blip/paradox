@@ -458,7 +458,7 @@ GameModules.gambler = (() => {
       ctx.translate(CX + Math.cos(midA) * lr, CY + Math.sin(midA) * lr);
       ctx.rotate(midA + Math.PI / 2);
       ctx.fillStyle    = 'rgba(255,255,255,0.88)';
-      ctx.font         = 'bold ' + Math.round(W * 0.026) + 'px Space Grotesk,sans-serif';
+      ctx.font         = 'bold ' + Math.round(W * 0.026) + 'px Bahnschrift,system-ui,sans-serif';
       ctx.textAlign    = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(POCKET_ORDER[i], 0, 0);
@@ -467,7 +467,7 @@ GameModules.gambler = (() => {
 
     // ── Inner border ring ──
     ctx.beginPath(); ctx.arc(CX, CY, W * R_INNER, 0, TWO_PI);
-    ctx.strokeStyle = 'rgba(201,168,76,0.7)'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = 'rgba(79,184,184,0.7)'; ctx.lineWidth = 2.5; ctx.stroke();
 
     // ── Hub ──
     const hg = ctx.createRadialGradient(CX - W*0.02, CY - W*0.02, 0, CX, CY, W * R_HUB);
@@ -476,7 +476,7 @@ GameModules.gambler = (() => {
     hg.addColorStop(1,   '#0c0a1c');
     ctx.beginPath(); ctx.arc(CX, CY, W * R_HUB, 0, TWO_PI);
     ctx.fillStyle   = hg; ctx.fill();
-    ctx.strokeStyle = 'rgba(201,168,76,0.8)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(79,184,184,0.8)'; ctx.lineWidth = 2; ctx.stroke();
 
     // ── Spokes ──
     for (let s = 0; s < 8; s++) {
@@ -484,7 +484,7 @@ GameModules.gambler = (() => {
       ctx.beginPath();
       ctx.moveTo(CX + Math.cos(a) * W * R_HUB,   CY + Math.sin(a) * W * R_HUB);
       ctx.lineTo(CX + Math.cos(a) * W * R_INNER, CY + Math.sin(a) * W * R_INNER);
-      ctx.strokeStyle = 'rgba(201,168,76,0.3)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.strokeStyle = 'rgba(79,184,184,0.3)'; ctx.lineWidth = 1.5; ctx.stroke();
     }
 
     // ── Ball ──
@@ -519,7 +519,7 @@ GameModules.gambler = (() => {
     ctx.lineTo(CX - W * 0.016,  CY - W * R_TRACK + W * 0.012);
     ctx.lineTo(CX + W * 0.016,  CY - W * R_TRACK + W * 0.012);
     ctx.closePath();
-    ctx.fillStyle   = '#C9A84C'; ctx.fill();
+    ctx.fillStyle   = '#4fb8b8'; ctx.fill();
     ctx.strokeStyle = '#7a5c10'; ctx.lineWidth = 1; ctx.stroke();
   }
 

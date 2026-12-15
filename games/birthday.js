@@ -57,14 +57,14 @@ GameModules.birthday = (() => {
       const yp = H - 30 - (H - 50) * y / 4;
       ctx.beginPath(); ctx.moveTo(40, yp); ctx.lineTo(W - 10, yp); ctx.stroke();
       ctx.fillStyle    = 'rgba(107,110,138,0.8)';
-      ctx.font         = '10px Space Grotesk';
+      ctx.font         = '10px Bahnschrift,system-ui,sans-serif';
       ctx.textAlign    = 'right';
       ctx.fillText(y * 25 + '%', 36, yp + 4);
     }
 
     // 50% threshold
     const y50 = H - 30 - (H - 50) * 0.5;
-    ctx.strokeStyle = 'rgba(201,168,76,0.3)'; ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(79,184,184,0.3)'; ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(40, y50); ctx.lineTo(W - 10, y50); ctx.stroke();
     ctx.setLineDash([]);
 
@@ -80,17 +80,17 @@ GameModules.birthday = (() => {
 
     // Fill under curve
     ctx.lineTo(W - 10, H - 30); ctx.lineTo(40, H - 30); ctx.closePath();
-    ctx.fillStyle = 'rgba(0,255,179,0.05)'; ctx.fill();
+    ctx.fillStyle = 'rgba(95,180,135,0.05)'; ctx.fill();
 
     // Current people marker dot
     const cx = 40 + (W - 50) * (people - 2) / 68;
     const cy = H - 30 - (H - 50) * probability(people) / 100;
     ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#C9A84C'; ctx.fill();
+    ctx.fillStyle = '#4fb8b8'; ctx.fill();
 
     // X axis labels
     ctx.fillStyle = 'rgba(107,110,138,0.8)';
-    ctx.font      = '10px Space Grotesk';
+    ctx.font      = '10px Bahnschrift,system-ui,sans-serif';
     ctx.textAlign = 'center';
     [10, 20, 30, 40, 50, 60, 70].forEach(n => {
       ctx.fillText(n, 40 + (W - 50) * (n - 2) / 68, H - 8);

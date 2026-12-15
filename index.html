@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PARADOX — Game Portal</title>
+  <title>PARADOX — Das widerspricht sich!</title>
 
   <!-- Styles -->
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/games.css">
+  <link rel="stylesheet" href="styles/nacht.css">
+  <link rel="icon" type="image/png" href="fuchs-logo.png">
 </head>
 <body>
 
@@ -20,13 +22,12 @@
 <div id="portal" class="page active">
   <nav class="portal-nav">
     <div class="logo">PARA<span>DOX</span></div>
-    <div class="nav-hint">MIND GAMES · PROBABILITY · PUZZLES</div>
-    <button class="btn btn-ghost" onclick="location.href='../mathelandig/index.html'">← Mathmatics</button>
+    <div class="nav-hint">PARADOX — Das widerspricht sich!</div>
+    <button class="btn btn-ghost" onclick="location.href='../mathelanding/index.html'">← zur Übersicht</button>
   </nav>
-  <div class="portal-hero">
-    <div class="portal-eyebrow">Willkommen im Labor</div>
-    <h1 class="portal-title">CHOOSE<br>YOUR<br>GAME</h1>
-    <p class="portal-sub">Jedes Spiel testet eine andere Grenze deiner Intuition. Manche Antworten sind offensichtlich. Die meisten nicht.</p>
+  <div class="portal-hero">    
+    <h1 class="portal-title">WÄHLE EIN<br>PARADOX</h1>
+    <p class="portal-sub">Jedes Paradox testet die Grenzen deiner Intuition. Pobier es aus.</p>
   </div>
   <div id="gamesGrid" class="games-grid">
     <!-- Populated by core.js from the GAMES registry -->
@@ -45,7 +46,15 @@
     <!-- Injected by the active game module -->
   </div>
 </div>
-
+<nav class="footer-nav">
+    <a class="fox" href="https://ichwillzocken.com" aria-label="ichwillzocken.com"><img src="fuchs-logo.png" alt="Fuchs-Logo" width="44" height="49"></a>
+    <div class="nav-links">
+        <a href="https://ichwillzocken.com/support" class="nav-link">Support</a>
+        <a href="https://ichwillzocken.com/dev" class="nav-link">Developer</a>
+        <a href="https://ichwillzocken.com/docs/Impressum" class="nav-link">Impressum / Datenschutz</a>
+    </div>
+    <footer>© 2026 MISTER G</footer>
+</nav>
 <!-- ══════════════════════════════════════════════════════
      SCRIPTS
      Load order matters: core.js first, then game modules.

@@ -17,12 +17,12 @@
 .door.chosen-glow::after {
   content: ''; position: absolute; inset: -3px; border-radius: 14px;
   border: 2px solid var(--gold);
-  box-shadow: 0 0 20px rgba(201,168,76,0.4), inset 0 0 20px rgba(201,168,76,0.05);
+  box-shadow: 0 0 20px rgba(79,184,184,0.4), inset 0 0 20px rgba(79,184,184,0.05);
   z-index: 10; animation: chosenPulse 2s infinite;
 }
 @keyframes chosenPulse {
-  0%, 100% { box-shadow: 0 0 20px rgba(201,168,76,0.4), inset 0 0 20px rgba(201,168,76,0.05); }
-  50%      { box-shadow: 0 0 35px rgba(201,168,76,0.6), inset 0 0 30px rgba(201,168,76,0.1); }
+  0%, 100% { box-shadow: 0 0 20px rgba(79,184,184,0.4), inset 0 0 20px rgba(79,184,184,0.05); }
+  50%      { box-shadow: 0 0 35px rgba(79,184,184,0.6), inset 0 0 30px rgba(79,184,184,0.1); }
 }
 
 .door-front, .door-back {
@@ -41,20 +41,20 @@
 }
 .door-front.winner-hint { animation: subtleWin 4s ease-in-out infinite; }
 @keyframes subtleWin {
-  0%, 100% { box-shadow: inset 0 0 0 rgba(0,255,179,0); }
-  50%      { box-shadow: inset 0 0 18px rgba(0,255,179,0.04); }
+  0%, 100% { box-shadow: inset 0 0 0 rgba(95,180,135,0); }
+  50%      { box-shadow: inset 0 0 18px rgba(95,180,135,0.04); }
 }
-.door:hover:not(.disabled) .door-front { border-color: rgba(201,168,76,0.35); box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+.door:hover:not(.disabled) .door-front { border-color: rgba(79,184,184,0.35); box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
 
 .door-number-big {
-  font-family: 'Syne', sans-serif; font-size: 3.5rem; font-weight: 800;
+  font-family: var(--font); font-size: 3.5rem; font-weight: 800;
   color: rgba(255,255,255,0.06); position: absolute; top: 50%; left: 50%;
   transform: translate(-50%, -50%); pointer-events: none; user-select: none;
 }
 .door-handle {
   width: 8px; height: 8px; background: var(--gold-dim); border-radius: 50%;
   position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
-  box-shadow: 0 0 6px rgba(201,168,76,0.3);
+  box-shadow: 0 0 6px rgba(79,184,184,0.3);
 }
 .door-back {
   background: linear-gradient(160deg, #0f1022 0%, #0a0c18 100%);
@@ -87,7 +87,7 @@
 .bet-area { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
 .bet-row  { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
 .bet-btn {
-  padding: 0.7rem 1.4rem; border-radius: 10px; font-family: 'Space Grotesk', sans-serif;
+  padding: 0.7rem 1.4rem; border-radius: 10px; font-family: var(--font);
   font-size: 0.85rem; font-weight: 600; cursor: pointer; border: 2px solid transparent;
   transition: all 0.2s ease;
 }
@@ -100,7 +100,7 @@
 .bet-btn.black-btn.selected { background: rgba(255,255,255,0.15); border-color: #aaa; color: #fff; }
 
 .streak-counter {
-  font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+  font-family: var(--font); font-size: 2rem; font-weight: 800;
   color: var(--gold); text-align: center;
 }
 .streak-label { font-size: 0.7rem; letter-spacing: 0.2em; color: var(--muted); text-align: center; text-transform: uppercase; }
@@ -112,7 +112,7 @@
   background: var(--surface); border: 1px solid rgba(255,255,255,0.07);
   border-radius: 16px; padding: 2rem; max-width: 560px; width: 100%;
 }
-.scenario-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+.scenario-title { font-family: var(--font); font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
 .scenario-desc  { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
 
 .slider-group { display: flex; flex-direction: column; gap: 1.2rem; max-width: 500px; width: 100%; }
@@ -124,11 +124,11 @@ input[type=range] {
 }
 input[type=range]::-webkit-slider-thumb {
   -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--gold); cursor: pointer; box-shadow: 0 0 8px rgba(201,168,76,0.5);
+  background: var(--gold); cursor: pointer; box-shadow: 0 0 8px rgba(79,184,184,0.5);
 }
 
 .bayes-result-big {
-  font-family: 'Syne', sans-serif; font-size: 4rem; font-weight: 800;
+  font-family: var(--font); font-size: 4rem; font-weight: 800;
   color: var(--mint); text-align: center; transition: all 0.3s ease;
 }
 .bayes-result-label {
@@ -146,7 +146,7 @@ input[type=range]::-webkit-slider-thumb {
 canvas#birthdayChart { width: 100% !important; height: 220px; }
 
 .people-counter {
-  font-family: 'Syne', sans-serif; font-size: 3.5rem; font-weight: 800;
+  font-family: var(--font); font-size: 3.5rem; font-weight: 800;
   color: var(--gold); text-align: center; line-height: 1;
 }
 .people-label { font-size: 0.7rem; letter-spacing: 0.2em; color: var(--muted); text-align: center; text-transform: uppercase; margin-bottom: 1rem; }
